@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Larder</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/settings.css">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0b09">
+</head>
+<body class="settings-page">
+
+<header>
+  <div class="wrap">
+    <a class="back" href="/" aria-label="Back to the library">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg>
+    </a>
+    <h1>Settings</h1>
+    <span class="hstat" id="hstat"></span>
+  </div>
+</header>
+
+<main class="wrap sets" id="root">
+  <p class="empty" id="loading">Loading settings...</p>
+</main>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="/static/auth.js"></script>
+<script src="/static/settings.js"></script>
+</body>
+</html>

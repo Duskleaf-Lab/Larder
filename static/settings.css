@@ -1,0 +1,108 @@
+/* Settings page. Same language as the tabs: flat sections, small uppercase
+   heads, hairlines between rows, label left and control right. One Save per
+   section, at the end of it, never a sticky bar: on a phone the bottom of the
+   screen is the keyboard's while you type. */
+body.settings-page { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+.settings-page header .wrap { flex-wrap: nowrap; gap: 10px; max-width: 760px; }
+.back { display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; margin-left: -8px; border-radius: 8px; color: var(--text); }
+.back:hover { background: var(--panel-2); }
+.back svg { width: 22px; height: 22px; fill: currentColor; }
+.hstat { margin-left: auto; color: var(--muted); font-size: 11.5px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+.sets { max-width: 760px; }
+.sgroup { padding: 4px 0 18px; scroll-margin-top: 72px; }   /* clear the sticky header on /settings#learn */
+.sgroup + .sgroup { border-top: 1px solid var(--line); padding-top: 16px; }
+.shead { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+.shead h2 { font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); margin: 0; font-weight: 600; flex: none; }
+.ssum { margin-left: auto; color: var(--muted); font-size: 12px; text-align: right;
+  font-variant-numeric: tabular-nums; min-width: 0; }
+.ssum b { color: var(--text); font-weight: 600; }
+
+.sr { display: flex; gap: 14px; align-items: flex-start; padding: 11px 0;
+  border-top: 1px solid rgba(255, 255, 255, .07); }
+.shead + .sr { border-top: 0; }
+.sl { flex: 1; min-width: 0; }
+.sl label, .sl .lab { font-size: 14px; font-weight: 500; display: block; line-height: 1.3; }
+.shelp { color: var(--muted); font-size: 12.5px; line-height: 1.4; margin-top: 3px; }
+.ssrc { color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+.serr { color: var(--err); font-size: 12.5px; margin-top: 5px; }
+.swarn { color: var(--warn); font-size: 12.5px; margin-top: 5px; line-height: 1.4; }
+.sok { color: var(--ok); font-size: 12.5px; margin-top: 5px; }
+.sc { flex: none; display: flex; align-items: center; gap: 7px; }
+.unit { color: var(--muted); font-size: 12.5px; width: 2.6em; flex: none; }
+.linkish { background: none; border: 0; color: var(--accent); padding: 0; font: inherit;
+  font-size: inherit; font-weight: 500; cursor: pointer; min-height: 0; }
+.linkish:hover { text-decoration: underline; filter: none; }
+
+.sets input[type=text], .sets input[type=password], .sets input[type=time], .sets select {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; min-width: 0; }
+.sets input:focus, .sets select:focus { outline: none; border-color: var(--accent); }
+.sets input.num { width: 84px; text-align: right; font-variant-numeric: tabular-nums; flex: none; min-width: 0; }
+.sets input[type=time] { min-width: 8.5em; color-scheme: dark; }
+.sets .bad { border-color: var(--err) !important; }
+.sets .seg { margin: 0; min-width: 116px; }
+.sets .sc > select { max-width: 13em; }
+.sets .seg button { min-height: 34px; padding: 6px 12px; }
+.seg button.on.off { background: var(--panel-2); color: var(--muted); }
+
+/* long values (addresses, model names) take the full width under the label */
+.sr.wide { flex-direction: column; gap: 7px; }
+.sr.wide .sc { width: 100%; }
+.sr.wide .sc input, .sr.wide .sc select { flex: 1; width: 100%; }
+
+.sfoot { display: flex; align-items: center; gap: 8px; justify-content: flex-end;
+  padding-top: 12px; }
+.sdirty { color: var(--accent); font-size: 12.5px; margin-right: auto; }
+
+/* health + storage lists */
+.hl { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0;
+  border-top: 1px solid rgba(255, 255, 255, .07); font-size: 13.5px; }
+.shead + .hl { border-top: 0; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; margin-top: 6px;
+  background: var(--muted); }
+.dot.ok { background: var(--ok); }
+.dot.bad { background: var(--err); }
+.dot.wait { background: var(--warn); animation: recpulse 1.4s infinite; }
+.hn { flex: 1; min-width: 0; }
+.hn small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px;
+  overflow-wrap: anywhere; }
+.hn small.bad { color: var(--err); }
+.hv { color: var(--muted); font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere; max-width: 55%; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.blist a { color: var(--accent); text-decoration: none; }
+.blist a:hover { text-decoration: underline; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 10px; }
+.logrow { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, .07);
+  font-size: 13px; }
+.shead + .logrow { border-top: 0; }
+.logrow .lt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.logrow .lt i { color: var(--muted); font-style: normal; }
+.logrow .lw { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.pwform { display: grid; gap: 8px; max-width: 420px; padding-top: 6px; }
+.pwform input { width: 100%; }
+
+@media (max-width: 620px) {
+  .sr { gap: 10px; }
+  .sets input[type=text], .sets input[type=password], .sets input[type=time], .sets select,
+  .sets input.num { font-size: 16px; min-height: 40px; }
+  .sets input.num { width: 76px; }
+  .sets .seg button { min-height: 40px; }
+  .sfoot button { flex: 1; min-height: 44px; }
+  .sdirty { width: 100%; }
+  .sfoot { flex-wrap: wrap; }
+  .ssum { font-size: 11.5px; }
+  .hv { max-width: 50%; }
+}
+
+/* one-item-per-line lists (Learn topics and the like) */
+.sets textarea { background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; line-height: 1.45;
+  width: 100%; min-width: 0; resize: vertical; }
+.sets textarea:focus { outline: none; border-color: var(--accent); }
+@media (max-width: 620px) { .sets textarea { font-size: 16px; } }
+.dot.off { background: var(--line); }

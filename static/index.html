@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larder</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="description" content="Larder: your self-hosted video pantry. Stock it, watch it anywhere, even offline.">
+<meta name="theme-color" content="#0a0b09">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1 class="brand"><img src="/static/logo.svg" alt="" width="26" height="26"><span>Larder</span></h1>
+    <a class="gear" href="/settings" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.3-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </a>
+    <div class="stats">
+      <span>free <b id="s-free">-</b></span>
+      <span>library <b id="s-lib">-</b></span>
+      <span title="how many downloads can run at once">slots <b id="s-slots">-</b></span>
+    </div>
+  </div>
+</header>
+<div class="offbar hidden" id="offbar">Offline. Showing what is on this device.</div>
+
+<div class="wrap">
+
+  <section class="tab" id="tab-watch">
+  <div class="card welcome hidden" id="welcome">
+    <img src="/static/logo.svg" alt="" width="56" height="56">
+    <h2 class="wtitle">Your larder is empty</h2>
+    <p class="wlead">Stock it with videos, playlists, whole series or audio. They download to this
+      server, play in any browser, and can be saved to your phone for offline.</p>
+    <ol class="wsteps">
+      <li><b>Paste a link</b> on the Add tab: a video, a playlist or a channel's series.</li>
+      <li><b>Pick a quality</b> and add it to the queue.</li>
+      <li><b>Watch it here</b>, or tap save on a phone to keep it for the plane.</li>
+    </ol>
+    <div class="row"><button id="welcome-add">Add your first video</button>
+      <a class="ghost wlink" href="/settings">Settings</a></div>
+  </div>
+  <div class="card" id="shows-card">
+    <h2>Shows</h2>
+    <div class="hint" style="margin:0 0 10px">Multi-part things. Open one for the order and the missing parts.</div>
+    <div class="showgrid" id="shows"><div class="empty">Loading...</div></div>
+  </div>
+<div class="card" id="lib-card">
+    <h2>Library</h2>
+    <div class="hint" id="lib-line" style="margin:0 0 7px"></div>
+    <div class="bar" style="margin-bottom:13px"><i id="lib-bar" style="width:0%"></i></div>
+    <div class="hint hidden" id="series-link" style="margin:0 0 9px"></div>
+    <div class="chips" id="chips"></div>
+    <div class="toolbar">
+      <input type="text" id="q" placeholder="search titles and channels" autocomplete="off">
+      <select id="chan"><option value="">All channels</option></select>
+      <select id="sort">
+        <option value="new">Newest</option>
+        <option value="fetched">Most played</option>
+        <option value="size">Largest</option>
+        <option value="channel">By channel</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  </section>
+
+  <section class="tab hidden" id="tab-learn">
+    <div class="card ai-off-only">
+      <h2>Learn</h2>
+      <div class="hint" style="margin:0">A second, separate feed of videos picked to teach you something,
+        with a weekly tally of minutes learned and a nudge to build what you watched. It needs a
+        local model: connect one in <a href="/settings#ai">Settings &rarr; AI</a>, then turn on
+        <a href="/settings#learn">Learning picks</a>.</div>
+    </div>
+    <div class="l-greet" id="l-greet"></div>
+    <!-- the desk: boxed widgets that wrap as one row. Any of them can be hidden,
+         so the CSS never places them by position, only by flex-wrap. -->
+    <div class="lpane">
+      <div class="card hidden" id="l-hero">
+        <div class="lhead">
+          <h2>This week</h2>
+          <a class="lset" id="l-topics" href="/settings#learn">Topics</a>
+        </div>
+        <div class="lweek" id="l-week"></div>
+      </div>
+      <div class="card ltoday hidden" id="l-today"></div>
+      <div class="card hidden" id="l-course-card">
+        <h2>Continue</h2>
+        <div id="l-course"></div>
+      </div>
+      <div class="card hidden" id="l-builds-card">
+        <h2>Builds</h2>
+        <div id="l-builds"></div>
+      </div>
+      <div class="card hidden" id="l-empty"></div>
+      <div class="card ltopics hidden" id="l-topics-card">
+        <h2>Your topics</h2>
+        <div id="l-topics-list"></div>
+        <a class="lset" href="/settings#learn">Manage</a>
+      </div>
+    </div>
+    <!-- the shelves: flat, full-width sections, same language as the Watch library -->
+    <div class="card lshelf hidden" id="l-picks-card">
+      <h2>Picked for you</h2>
+      <div class="hint" id="l-line"></div>
+      <div class="grid" id="l-grid"></div>
+      <details class="ldone hidden" id="l-done-wrap">
+        <summary id="l-done-sum"></summary>
+        <div class="grid" id="l-done"></div>
+      </details>
+    </div>
+    <div class="card lshelf hidden" id="l-more-card">
+      <div class="lhead">
+        <h2>More to learn</h2>
+        <button class="ghost tiny" data-lrun>Find more now</button>
+      </div>
+      <div class="hint lstate" id="l-state"></div>
+      <div class="sglist" id="l-offers"></div>
+    </div>
+  </section>
+
+  <section class="tab hidden" id="tab-music">
+    <div class="card">
+      <h2>Audio</h2>
+      <div class="seg" id="mseg">
+        <button class="on" data-mseg="all">All</button>
+        <button data-mseg="artists">Artists</button>
+        <button data-mseg="moods">Moods</button>
+        <button data-mseg="playlists">Playlists</button>
+      </div>
+      <div class="row" style="margin:0 0 9px; align-items:center">
+        <div class="hint" style="margin:0; flex:1" id="music-line"></div>
+        <button class="ghost tiny hidden" id="m-device" title="only what is saved on this device">On device</button>
+      </div>
+      <div id="mgroups"></div>
+      <div class="mhead hidden" id="mhead">
+        <button class="ghost tiny" id="mback">&larr; Back</button>
+        <b id="mgname"></b>
+        <span class="hint" id="mgcount" style="margin:0"></span>
+      </div>
+      <div class="row hidden" id="mrename" style="margin-bottom:8px">
+        <input type="text" id="mrename-in" placeholder="playlist name" autocomplete="off">
+        <button class="ghost tiny" id="mrename-save">Save</button>
+      </div>
+      <div class="row mplay hidden" id="mplay">
+        <button id="mplay-all">&#9654; Play</button>
+        <button class="ghost" id="mshuffle-all">&#128256; Shuffle</button>
+        <button class="ghost tiny hidden" id="mpl-save">Save offline</button>
+        <button class="ghost tiny hidden" id="mpl-rename">Rename</button>
+        <button class="ghost tiny hidden" id="mpl-delete">Delete</button>
+      </div>
+      <div class="mlist" id="mlist"></div>
+      <div class="row hidden" id="mnewpl" style="margin-top:10px">
+        <input type="text" id="mnewpl-name" placeholder="new playlist name" autocomplete="off">
+        <button class="ghost tiny" id="mnewpl-add">Create</button>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="tab hidden" id="tab-queue">
+<div class="card">
+    <h2>Queue</h2>
+    <div id="active"><div class="empty">Nothing running.</div></div>
+    <div class="caprow hidden" id="cap-row">
+      <span class="hint" id="cap-line" style="margin:0; flex:1"></span>
+      <button class="ghost tiny" id="cap-toggle"></button>
+    </div>
+  </div>
+
+  <div class="card" id="devcard">
+    <h2>On this device</h2>
+    <div class="hint" id="dev-line" style="margin:0 0 9px"></div>
+    <div class="akrow" id="ak-row">
+      <label class="chk" style="margin:0"><input type="checkbox" id="ak-on"> Auto-keep</label>
+      <label>last <input type="number" id="ak-n" min="0" max="50"> unwatched</label>
+      <label>cap <input type="number" id="ak-cap" min="1" max="500"> GB</label>
+    </div>
+    <div class="hint" style="margin:4px 0 8px">Auto-keep saves your playlists and the newest unwatched items, drops them once watched, and never goes past the cap. Saved items play offline, remember where you stopped, and sync back when online.</div>
+    <div class="hint" id="dev-busy" style="margin:0 0 6px"></div>
+    <div class="mlist" id="dev-list"></div>
+    <div class="row" style="margin-top:8px"><button class="ghost tiny" id="dev-clear">Remove all from device</button></div>
+  </div>
+
+  <div class="card hidden" id="others-card">
+    <div id="others"></div>
+  </div>
+
+    </section>
+
+  <section class="tab hidden" id="tab-add">
+<div class="card">
+    <h2>Source</h2>
+    <div class="row">
+      <input type="text" id="url" placeholder="paste a video or playlist url" autocomplete="off" spellcheck="false">
+      <button id="probe">Probe</button>
+    </div>
+    <div class="hint">Nothing downloads until you pick a quality and add it to the queue.</div>
+    <div class="err hidden" id="probe-err"></div>
+  </div>
+
+  <div class="card hidden" id="result">
+    <h2 id="result-kind">Result</h2>
+
+    <div class="meta">
+      <img id="r-thumb" alt="" class="hidden">
+      <div>
+        <div class="t" id="r-title"></div>
+        <div class="s" id="r-sub"></div>
+        <div style="margin-top:8px" class="hidden" id="single-wrap">
+          <button class="ghost tiny" id="single-btn">Just the one video, not the playlist</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden" id="entries-wrap">
+      <div class="row" style="margin-bottom:9px">
+        <button class="ghost tiny" id="sel-all">Select all</button>
+        <button class="ghost tiny" id="sel-none">Select none</button>
+        <span class="hint" style="margin:0 0 0 auto" id="sel-count"></span>
+      </div>
+      <div class="entries" id="entries"></div>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="video">Video (mp4)</option>
+          <option value="mp3">Audio (mp3)</option>
+        </select>
+      </div>
+      <div class="field" id="res-field">
+        <label for="res">Resolution</label>
+        <select id="res"><option value="">Best available</option></select>
+      </div>
+      <div class="field hidden" id="rate-field">
+        <label for="rate">MP3 bitrate</label>
+        <select id="rate">
+          <option value="128">128 kbps</option>
+          <option value="192" selected>192 kbps</option>
+          <option value="256">256 kbps</option>
+          <option value="320">320 kbps</option>
+        </select>
+      </div>
+      <button id="add">Add to queue</button>
+      <button class="ghost" id="like-only" title="record the taste signal without downloading anything">&#128077; Seen it, more like this</button>
+    </div>
+    <label class="chk hidden" id="fs-wrap" style="margin-top:12px">
+      <input type="checkbox" id="from-start">
+      <span id="fs-label">Record from the beginning of the stream</span>
+    </label>
+    <label class="chk" style="margin-top:12px">
+      <input type="checkbox" id="meta">
+      Embed metadata and chapters (rewrites the entire file; minutes on a multi-GB download)
+    </label>
+    <div class="hint" id="fmt-hint"></div>
+  </div>
+
+  <div class="card ai-off-only">
+    <h2>Picks made for you</h2>
+    <div class="hint" style="margin:0">Larder can suggest videos overnight from what you finish, chat about
+      what you are in the mood for, and keep a Learn tab of study picks. It needs a model you run
+      yourself: any OpenAI-compatible server such as Ollama, LM Studio, llama.cpp or vLLM.
+      Connect one in <a href="/settings#ai">Settings &rarr; AI</a>. Nothing leaves your network.</div>
+  </div>
+
+  <div class="card ai-only">
+    <h2>Find me something</h2>
+    <div class="hint" style="margin:0 0 9px">Tell me what you are in the mood for. I will ask if it is vague, then show picks. Say things like "less reaction videos" and I will remember.</div>
+    <div class="chatlog" id="chatlog"></div>
+    <div class="sglist" id="sg-list"></div>
+    <div class="row" style="margin-top:9px">
+      <input type="text" id="want" placeholder="something calm... / less reaction videos" autocomplete="off">
+      <button id="want-go">Send</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="ghost tiny" id="chat-reset">New chat</button>
+      <span class="hint" style="margin:0 0 0 auto" id="reco-last"></span>
+      <span class="hint hidden" id="reco-state"></span>
+      <button class="ghost tiny hidden" id="reco-run">Run now</button>
+      <span class="hint hidden" id="sg-state"></span>
+    </div>
+  </div>
+
+  <div class="card ai-only">
+    <h2>Preferences</h2>
+    <div class="hint" style="margin:0 0 9px">Standing rules the chat remembers and applies to every recommendation.</div>
+    <div id="preflist"></div>
+    <div class="row" style="margin-top:8px">
+      <input type="text" id="pref-in" placeholder="e.g. less reaction videos, more documentaries" autocomplete="off">
+      <button class="ghost tiny" id="pref-add">Add</button>
+    </div>
+  </div>
+
+  <div class="card ai-only">
+    <h2>Suggested for you</h2>
+    <div class="hint" style="margin:0 0 9px">Picked overnight from what you finish. Nothing here is downloaded until you tap it.</div>
+    <div class="sglist" id="offers"></div>
+  </div>
+
+    </section>
+
+</div>
+
+<nav class="tabbar" role="tablist" aria-label="Sections">
+  <button class="tb on" data-tab="watch" role="tab" aria-selected="true"><span>&#9654;</span>Watch</button>
+  <button class="tb" data-tab="learn" role="tab" aria-selected="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17zM12 3 1 9l11 6 9-4.91V17h2V9z"/></svg></span>Learn</button>
+  <button class="tb" data-tab="music" role="tab" aria-selected="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg></span>Audio</button>
+  <button class="tb" data-tab="queue" role="tab" aria-selected="false"><span>&#8595;</span>Queue<i class="qdot hidden" id="qdot"></i></button>
+  <button class="tb" data-tab="add" role="tab" aria-selected="false"><span>+</span>Add</button>
+</nav>
+
+<div class="overlay hidden" id="player">
+  <div class="player-box">
+    <div id="pmedia"></div>
+    <div class="apanel hidden" id="apanel">
+      <img id="aart" alt="">
+      <div class="ascrub">
+        <input type="range" id="aseek" min="0" max="1000" value="0">
+        <div class="atimes"><span id="acur">0:00</span><span id="adur"></span></div>
+      </div>
+      <div class="atrans">
+        <button class="tbtn" id="ashuf" title="shuffle">&#128256;</button>
+        <button class="tbtn" id="aprev" title="previous">&#9198;</button>
+        <button class="tbtn big" id="aplay" title="play / pause">&#9654;</button>
+        <button class="tbtn" id="anext" title="next">&#9197;</button>
+        <button class="tbtn" id="arep" title="repeat">&#128257;</button>
+      </div>
+      <div class="avol">
+        <button class="tbtn sm" id="amute" title="mute">&#128266;</button>
+        <input type="range" id="avol-range" min="0" max="100" value="100" title="volume">
+      </div>
+      <div class="aqueue" id="aqueue"></div>
+    </div>
+    <div class="player-meta">
+      <div class="player-info">
+        <div class="t" id="ptitle"></div>
+        <div class="s" id="psub"></div>
+        <div class="pwhy hidden" id="pwhy"></div>
+        <div class="pnav hidden" id="pnav">
+          <button class="ghost tiny" id="pprev">&#9664; Prev</button>
+          <span class="ppos" id="ppos"></span>
+          <button class="ghost tiny" id="pnext">Next &#9654;</button>
+        </div>
+      </div>
+      <div class="player-acts">
+        <button class="rate big" id="pup" title="more like this">&#128077;</button>
+        <button class="rate big down" id="pdown" title="less like this">&#128078;</button>
+        <button class="ghost tiny hidden" id="psave">Save offline</button>
+        <button class="ghost tiny hidden" id="plane"></button>
+        <button id="pdl" class="ghost tiny dlmenu" data-id="" data-subs="0">Download</button>
+        <button class="ghost tiny" id="pdel" title="remove from library">Delete</button>
+        <button class="ghost tiny" id="pclose">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nowbar hidden" id="mini">
+  <img id="mini-art" alt="">
+  <div class="mini-main" id="mini-open"><b id="mini-title"></b><i id="mini-sub"></i></div>
+  <button class="tbtn" id="mini-mute" title="mute">&#128266;</button>
+  <button class="tbtn" id="mini-play" title="play / pause">&#9654;</button>
+  <button class="tbtn" id="mini-next" title="next">&#9197;</button>
+  <button class="tbtn" id="mini-stop" title="stop">&#10005;</button>
+</div>
+<audio id="aud" preload="metadata"></audio>
+<div class="toast hidden" id="toast"></div>
+
+<div id="showmodal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sm-title">
+  <div class="smback" data-smclose></div>
+  <div class="smwin">
+    <div class="smhead">
+      <div>
+        <div class="smtitle" id="sm-title"></div>
+        <div class="smsub" id="sm-sub"></div>
+        <div id="sm-gap"></div>
+      </div>
+      <button class="smx" data-smclose aria-label="Close">&#10005;</button>
+    </div>
+    <div class="smacts" id="sm-acts"></div>
+    <div class="smbody" id="sm-body"></div>
+  </div>
+</div>
+<div class="overlay hidden" id="plsheet">
+  <div class="sheet">
+    <div class="t" id="pls-title">Add to playlist</div>
+    <div id="pls-list"></div>
+    <div class="row" style="margin-top:9px">
+      <input type="text" id="pls-new" placeholder="new playlist" autocomplete="off">
+      <button class="ghost tiny" id="pls-create">Create &amp; add</button>
+    </div>
+    <button class="ghost tiny" id="pls-close" style="margin-top:8px">Done</button>
+  </div>
+</div>
+
+<script src="/static/auth.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

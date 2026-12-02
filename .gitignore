@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Local runtime data (never commit media or the database)
+data/
+state/
+downloads/
+*.db
+*.db-journal
+*.sqlite3
+
+# Local config / secrets
+.env
+*.local
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+docker-compose.override.yml

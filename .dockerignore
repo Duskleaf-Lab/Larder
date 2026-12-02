@@ -1,0 +1,19 @@
+# keep the build context lean: only app.py, reco.py, static/ and the entrypoint are copied
+.git
+.github
+docs
+*.md
+LICENSE
+NOTICE
+.env
+.env.*
+docker-compose*.yml
+__pycache__/
+*.py[cod]
+data/
+state/
+downloads/
+*.db*
+.vscode/
+.idea/
+.DS_Store

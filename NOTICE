@@ -1,0 +1,13 @@
+Larder is MIT licensed (see LICENSE). The Docker image it builds also
+contains the following separately licensed software, downloaded at build
+time. None of it is included in this repository.
+
+- yt-dlp            https://github.com/yt-dlp/yt-dlp                     Unlicense
+- FFmpeg (Debian)    https://ffmpeg.org                                   LGPL-2.1+/GPL-2.0+
+- Deno               https://github.com/denoland/deno                     MIT
+- bgutil-ytdlp-pot-provider plugin
+                     https://github.com/Brainicism/bgutil-ytdlp-pot-provider   GPL-3.0
+- Python, FastAPI, Uvicorn, Starlette                                    PSF / MIT / BSD-3-Clause
+
+The compose file also runs the bgutil-ytdlp-pot-provider server image
+(brainicism/bgutil-ytdlp-pot-provider), GPL-3.0, as a separate container.

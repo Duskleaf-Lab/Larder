@@ -1,0 +1,44 @@
+# Larder: self-hosted video pantry.
+#
+#   cp .env.example .env     # optional: edit what you care about
+#   docker compose up -d
+#   docker compose logs larder | grep -i "setup code"   # first run only
+#
+# Then open http://localhost:8231 and create your password with that code.
+
+services:
+  larder:
+    image: ${LARDER_IMAGE:-larder:local}
+    build: .
+    restart: unless-stopped
+    ports:
+      # Bound to localhost by default. To reach it from other devices, put it
+      # behind a reverse proxy, or change this to "8231:8231" (LAN/Tailscale).
+      - "${LARDER_BIND:-127.0.0.1}:${YTDL_HOST_PORT:-8231}:8231"
+    # Lets the app reach an LLM / Ollama running on the host (optional AI).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      YTDL_POT_PROVIDER: http://bgutil-provider:4416
+    volumes:
+      - ${LARDER_MEDIA:-larder-media}:/data      # downloaded media
+      - ${LARDER_STATE:-larder-state}:/state     # database, settings, backups
+    depends_on:
+      - bgutil-provider
+
+  # Mints the "PO tokens" YouTube now asks for. Without it many downloads are
+  # throttled or refused. Keep the tag in step with BGUTIL_VERSION in the
+  # Dockerfile.
+  bgutil-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:2.0.2
+    restart: unless-stopped
+    init: true
+
+volumes:
+  larder-media:
+  larder-state:

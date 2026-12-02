@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Larder">
+  <title>Larder</title>
+  <!-- lid -->
+  <rect x="17" y="7" width="30" height="8" rx="3" fill="#a9a98d"/>
+  <!-- neck -->
+  <path d="M21 15h22v4H21z" fill="#c7c6ac" opacity=".55"/>
+  <!-- jar body -->
+  <path d="M19 19h26c4.4 0 8 3.6 8 8v21c0 5-4 9-9 9H20c-5 0-9-4-9-9V27c0-4.4 3.6-8 8-8z"
+        fill="none" stroke="#c7c6ac" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- label line -->
+  <path d="M17 29h30" stroke="#c7c6ac" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+  <!-- play -->
+  <path d="M28 35.5v13.2c0 1 1.1 1.6 2 1.1l10.4-6.6c.8-.5.8-1.7 0-2.2L30 34.4c-.9-.5-2 .1-2 1.1z"
+        fill="#fbfbed"/>
+</svg>
