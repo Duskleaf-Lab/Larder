@@ -129,6 +129,15 @@
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ everywhere }),
     }).catch(() => {});
+    // Signed out means nothing private stays on this device: the cached
+    // library lists and anything saved for offline go with the session.
+    try {
+      if (window.caches) for (const name of await caches.keys())
+        if (/^(data|media)-v/.test(name)) await caches.delete(name);
+    } catch (_) {}
+    try {
+      for (const k of Object.keys(localStorage)) if (k.startsWith("ytdl.")) localStorage.removeItem(k);
+    } catch (_) {}
   }
 
   window.ytdlAuth = { me, gate, show, signOut, reads: () => readsNeedAuth };

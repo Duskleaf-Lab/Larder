@@ -70,7 +70,7 @@ You need Docker with the Compose plugin (Docker Desktop, or Docker Engine on
 Linux, amd64 or arm64 such as a Raspberry Pi 4/5).
 
 ```bash
-git clone https://github.com/<you>/larder.git
+git clone https://github.com/Duskleaf-Lab/Larder.git larder
 cd larder
 docker compose up -d --build
 docker compose logs larder | grep "Setup code"
@@ -143,7 +143,7 @@ start.
 | `YTDL_HOST_PORT` | `8231` | Host port |
 | `LARDER_MEDIA` / `LARDER_STATE` | named volumes | Host folders for media / database instead of volumes |
 | `PUID` / `PGID` | `1000` | User and group the app runs as |
-| `LARDER_IMAGE` | `larder:local` | Image to run, e.g. a published `ghcr.io/...` tag |
+| `LARDER_IMAGE` | `larder:local` | Image to run, e.g. `ghcr.io/duskleaf-lab/larder:latest` to skip building |
 
 **Access and security**
 

@@ -490,7 +490,9 @@ async function act(name, btn) {
     else if (name === "mg-pause") { await call("/api/subs/embed/pause", { method: "POST" }); await loadCaptions(); }
     else if (name === "mg-resume") { await call("/api/subs/embed/resume", { method: "POST" }); await loadCaptions(); }
     else if (name === "logout" || name === "logout-all") {
-      if (name === "logout-all" && !confirm("Sign out every device, this one included?")) return;
+      if (!confirm(name === "logout-all"
+        ? "Sign out every device, this one included? Videos saved on this device for offline are removed too."
+        : "Sign out? Videos saved on this device for offline are removed too.")) return;
       await ytdlAuth.signOut(name === "logout-all");
       location.href = "/";
     }

@@ -4442,7 +4442,7 @@ async def thumb(jid: str):
     p = job_dir(jid) / "thumb.jpg"
     if p.exists():
         return FileResponse(p, media_type="image/jpeg",
-                            headers={"Cache-Control": "public, max-age=604800"})
+                            headers={"Cache-Control": "private, max-age=604800"})
     if str(job.get("thumbnail") or "").startswith(("https://", "http://")):
         return RedirectResponse(job["thumbnail"])
     raise HTTPException(404, "no thumbnail")
